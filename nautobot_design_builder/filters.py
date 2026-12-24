@@ -85,6 +85,7 @@ class ChangeRecordFilterSet(NautobotFilterSet):
 
     change_set = NaturalKeyOrPKMultipleChoiceFilter(
         queryset=ChangeSet.objects.all(),
+        to_field_name="pk",
         label="Change Set (ID)",
     )
 
