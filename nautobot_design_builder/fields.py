@@ -46,7 +46,7 @@ from django.contrib.contenttypes import fields as ct_fields
 from django.contrib.contenttypes.models import ContentType
 from django.db import models as django_models
 from nautobot.core.graphql.utils import str_to_var_name
-from nautobot.extras.models import Relationship, RelationshipAssociation
+from nautobot.extras.models import Relationship, RelationshipAssociation, Tag
 from taggit.managers import TaggableManager
 
 from nautobot_design_builder.changes import change_log
@@ -365,9 +365,21 @@ class TagField(BaseModelField, RelationshipFieldMixin):  # pylint:disable=too-fe
                 if value.design_metadata.created:
                     value.save()
                 items.append(value.design_instance)
-            if items:
-                with change_log(obj, self.field_name):
-                    getattr(obj.design_instance, self.field_name).add(*items)
+            if not items:
+                return
+
+            # Use the same tag choices as Nautobot's forms and API before adding any of them.
+            if self.related_model is Tag:
+                allowed = Tag.objects.get_for_model(obj.model_class).filter(pk__in=[tag.pk for tag in items])
+                allowed_ids = set(allowed.values_list("pk", flat=True))
+                for tag in items:
+                    if tag.pk not in allowed_ids:
+                        raise DesignImplementationError(
+                            f"Tag '{tag}' is not available for {obj.model_class._meta.label_lower}"
+                        )
+
+            with change_log(obj, self.field_name):
+                getattr(obj.design_instance, self.field_name).add(*items)
 
         obj.connect("POST_INSTANCE_SAVE", setter)
 

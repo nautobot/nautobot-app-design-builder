@@ -314,6 +314,20 @@ devices:
 
 The above query expands to the following ORM code: `Platform.objects.get(name="Arista EOS", napalm_driver="eos")` with the returned value being assigned to the `platform` attribute of the device.
 
+### Applying Nautobot tags
+
+When assigning a tag, include the target model in the tag's `content_types`. For example, the following tag can be applied to IP addresses.
+
+```yaml
+tags:
+  - name: "Office address"
+    content_types:
+      - "!get:app_label": "ipam"
+        "!get:model": "ipaddress"
+```
+
+If a tag is unavailable for the target model, Design Builder reports the tag name and model before adding any tags from that list. This applies to both `!get` lookups and `!ref` references.
+
 ### Special Syntax - Action Tag
 
 In addition to the object mapping described above, some additional syntax, in what are called `Action Tags` are available in YAML design templates. These action tags have special meaning to the design builder. Sometimes additional information is needed before the Design Builder can determine how to update the database or how to map a relationship. These special cases are handled with action tags within the YAML design templates. Any mapping key that begins with an exclamation point (`!`) is considered an action tag and carries special meaning in the design template. An example of a situation where an action tag is required is when updating, rather than creating, an object in the database. If Nautobot already has an instance of a data model and a design only requires updating that model then the `update:` action tag can be used. This instructs the builder to update the object, rather than try to create it. The available action tags are documented below.

@@ -4,6 +4,9 @@ designs:
   - tags:
       - name: "Test Tag"
         description: "Some Description"
+        content_types:
+          - "!get:app_label": "dcim"
+            "!get:model": "location"
 
     locations:
       - name: "site_1"
